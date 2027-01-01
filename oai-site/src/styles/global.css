@@ -1,4 +1,8 @@
 @import "tailwindcss" source("../");
+/* Served from this site. Licences: public/licenses */
+@import "@fontsource-variable/sora";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/plus-jakarta-sans/wght-italic.css";
 
 @theme {
   /* ── Colors ── */
@@ -17,8 +21,8 @@
   --color-text-tertiary: #92929C;
 
   /* ── Font Families ── */
-  --font-display: 'Sora', 'Avenir Next', system-ui, sans-serif;
-  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: 'Sora Variable', 'Sora', 'Avenir Next', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
 
   /* ── Border Radius ── */
   --radius-sm: 6px;

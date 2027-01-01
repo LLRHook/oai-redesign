@@ -13,6 +13,8 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.2",
+    "@fontsource-variable/sora": "^6.0.2",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.8",
     "tailwindcss": "^4.3.5"

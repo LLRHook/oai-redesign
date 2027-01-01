@@ -22,6 +22,8 @@ With scripting off, all titles still expand and the whole program prints. The gu
 
 [![Watch the OAI Conference website demo](demo/pipeline/output/preview.png)](demo/pipeline/output/oai-redesign-demo.mp4)
 
+The video was recorded before the conference, when the site still had its countdown and scroll animations.
+
 Watch the demo video: [oai-redesign-demo.mp4](demo/pipeline/output/oai-redesign-demo.mp4)
 
 ## Quick Start
@@ -53,7 +55,7 @@ npm run preview   # Preview the build locally
 
 From `oai-site/`, build the site and run `npm run test:render`. The development dependencies include `playwright-core`. Use a cached Chromium headless shell, run `npx playwright-core install chromium --only-shell` once, or set `CHROMIUM_PATH` to a local Chromium executable. Verified with Node 24.15, playwright-core 1.66.1 and Chromium 161.
 
-The runner serves files from `dist/` through offline request interception. It checks 22 site routes on mobile and desktop, local URLs, keyboard navigation, reduced motion, disabled form previews, the script-free archive and both conference boundaries with a simulated clock. The guide has its own checks for offline reading, overlapping sessions, keyboard-accessible controls, pinning, filtered printing and downloads. The suite enforces a 130 kB budget for the sum of individually gzipped build files. No web server or external accounts are needed.
+The runner serves files from `dist/` through offline request interception. It checks 22 site routes on mobile and desktop, local URLs, keyboard navigation, reduced motion, disabled form previews, the script-free archive and both conference boundaries with a simulated clock. The guide has its own checks for offline reading, overlapping sessions, keyboard-accessible controls, pinning, filtered printing and downloads. The suite checks that both fonts load and enforces a 135 kB budget for the sum of individually gzipped build files, without fonts. No web server or external accounts are needed.
 
 ### Docker (Mac & Windows & Linux)
 
@@ -95,7 +97,7 @@ Open **http://localhost:8080**
 
 - **Framework:** [Astro](https://astro.build) v7 — static site generator, zero JS by default
 - **Styling:** [Tailwind CSS](https://tailwindcss.com) v4 — utility-first CSS with custom theme tokens
-- The site uses locally available Sora and Plus Jakarta Sans with system fallbacks. Reading the archive requires no external font service.
+- **Fonts:** [Sora](https://fontsource.org/fonts/sora) (display) and [Plus Jakarta Sans](https://fontsource.org/fonts/plus-jakarta-sans) (body), served from the site itself. Both use the SIL Open Font License 1.1. The licence texts are in `oai-site/public/licenses`. No external font service is contacted.
 - The Docker build uses Node 24 to precompress the static files. Nginx serves a gzip or original copy and sets long-lived immutable caching only for fingerprinted Astro assets. HTML and the favicon revalidate.
 
 ## Design System
