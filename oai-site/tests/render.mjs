@@ -19,7 +19,11 @@ function fileFor(pathname) {
   return files.get(pathname) ?? files.get(pathname.replace(/\/?$/, '/index.html'));
 }
 
-const pages = [...files.keys()].filter(p => p.endsWith('.html')).map(p => p.replace(/index.html$/, ''));
+const routes = [...files.keys()].filter(p => p.endsWith('.html')).map(p => p.replace(/index.html$/, ''));
+assert.equal(routes.length, 23);
+const guide = '/field-guide/';
+assert.ok(routes.includes(guide));
+const pages = routes.filter(p => p !== guide);
 assert.equal(pages.length, 22);
 assert.equal(pages.filter(p => p.startsWith('/workshops/') && p !== '/workshops/').length, 11);
 const start = Date.parse('2026-03-30T09:00:00-04:00');
@@ -30,7 +34,7 @@ const browser = await chromium.launch({
   args: ['--host-resolver-rules=MAP * ~NOTFOUND'],
 });
 
-async function fixture(options = {}, mockFonts = false) {
+async function fixture(options = {}) {
   const page = await browser.newPage({
     offline: true, serviceWorkers: 'block', viewport: { width: 390, height: 844 }, ...options,
   });
@@ -42,11 +46,6 @@ async function fixture(options = {}, mockFonts = false) {
   await page.route('**/*', route => {
     const request = route.request();
     const url = new URL(request.url());
-    if (url.origin === 'https://fonts.googleapis.com' && request.method() === 'GET') {
-      return mockFonts
-        ? route.fulfill({ contentType: 'text/css', body: ':root { --fixture-loaded: yes }' })
-        : route.abort();
-    }
     const path = fileFor(url.pathname);
     if (url.origin !== origin || request.method() !== 'GET' || !path) {
       errors.push(`${request.method()} ${url}`);
@@ -118,7 +117,7 @@ async function checkPages() {
     }
   }
   for (const [to, id] of fragments) assert.ok(ids.get(to)?.has(id), to + '#' + id);
-  for (const path of pages) {
+  for (const path of routes) {
     if (path !== '/404.html') assert.ok(destinations.has(fileFor(path)), 'unlinked ' + path);
   }
   await mobile.close();
@@ -127,9 +126,10 @@ async function checkPages() {
 }
 
 async function checkNavigation() {
-  const page = await fixture({ viewport: { width: 320, height: 480 } }, true);
+  const page = await fixture({ viewport: { width: 320, height: 480 } });
   await page.goto(origin + '/');
-  await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--fixture-loaded').trim() === 'yes');
+  assert.equal(await page.locator('link[rel="preconnect"], link[href^="https:"]').count(), 0);
+  assert.ok(await page.evaluate(() => document.fonts.size === 0));
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'main');
@@ -172,7 +172,7 @@ async function checkNavigation() {
   assert.ok(await basic.locator('fieldset button').isDisabled());
   assert.ok(await basic.locator('fieldset').isHidden());
   await basic.close();
-  console.log('PASS font CSS swap, skip link, keyboard, short screen, resize and script-free navigation');
+  console.log('PASS system fonts, skip link, keyboard, short screen, resize and script-free navigation');
 }
 
 async function checkArchiveLinks(page) {
@@ -186,10 +186,65 @@ async function checkArchiveLinks(page) {
   await schedule.click();
   await main.getByRole('link', { name: 'Workshop Schedule', exact: true }).click();
   await page.waitForURL(origin + '/program#workshops');
-  assert.equal(await page.locator('#workshops a').count(), 11);
-  await page.locator('#workshops a').first().click();
+  const details = page.locator('#workshops a[href^="/workshops/"]');
+  assert.equal(await details.count(), 11);
+  assert.equal(await page.locator('#workshops a[href="/field-guide/"]').count(), 1);
+  await details.first().click();
   assert.ok(await main.getByRole('link', { name: 'Workshop Schedule' }).isVisible());
   assert.ok(await main.getByRole('link', { name: /register/i }).count() === 0);
+}
+
+async function checkGuide() {
+  const page = await fixture({ viewport: { width: 320, height: 650 }, acceptDownloads: true });
+  await page.goto(origin + '/workshops/');
+  const downloadLink = page.locator('a[download]');
+  assert.equal(await downloadLink.getAttribute('href'), guide);
+  await page.getByRole('link', { name: 'Open field guide' }).click();
+  await page.waitForURL(origin + guide);
+  const rows = page.locator('#sessions li');
+  const active = page.locator('#sessions li:visible');
+  assert.equal(await rows.count(), 11);
+  assert.equal(await page.locator('link,script[src],style[src],img').count(), 0);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+  const first = rows.first();
+  await first.locator('summary').click();
+  assert.ok(await first.locator('.description').isVisible());
+  await first.locator('.pin').click();
+  await rows.nth(1).locator('.pin').click();
+  await rows.last().locator('.pin').click();
+  assert.equal(await page.locator('.clash:visible').count(), 2);
+  assert.equal(await page.locator('.printable').count(), 3);
+  await page.reload();
+  await page.locator('#only').check();
+  assert.equal(await active.count(), 3);
+  await page.locator('[data-slot]').last().click();
+  assert.equal(await active.count(), 1);
+  await page.locator('#query').fill('zero matches');
+  assert.ok(await page.locator('#empty').isVisible());
+  assert.equal(await page.locator('.printable').count(), 3);
+  await page.emulateMedia({ media: 'print' });
+  assert.ok(await page.locator('#empty').isHidden());
+  assert.equal(await active.count(), 3);
+  await page.emulateMedia({ media: 'screen' });
+  await page.locator('#reset').click();
+  assert.equal(await active.count(), 11);
+  await page.locator('#query').fill('Trey Grainger');
+  assert.equal(await active.count(), 2);
+  const saved = page.waitForEvent('download');
+  await page.locator('#save').click();
+  const file = await saved;
+  const text = readFileSync(await file.path(), 'utf8');
+  for (const title of await page.locator('.printable .title').allTextContents()) assert.ok(text.includes(title));
+  assert.equal(text.split('Trey Grainger').length - 1, 1);
+  assert.ok(!text.includes('Raja Iqbal'));
+  await file.delete();
+  await page.close();
+  const plain = await fixture({ javaScriptEnabled: false });
+  await plain.goto(origin + guide);
+  assert.equal(await plain.locator('details:visible').count(), 11);
+  assert.equal(await plain.locator('button:visible').count(), 0);
+  await plain.close();
+  console.log('PASS offline guide, overlap, saved list, filtering, export and script-free reading');
 }
 
 async function checkForms() {
@@ -246,6 +301,7 @@ try {
   console.log('Chromium', browser.version());
   await checkPages();
   await checkNavigation();
+  await checkGuide();
   await checkForms();
   await checkCountdown();
   assert.deepEqual(errors, []);

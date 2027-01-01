@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HeroSection from '../../components/HeroSection.astro';
+import Button from '../../components/Button.astro';
 import WorkshopCard from '../../components/WorkshopCard.astro';
 import SectionHeader from '../../components/SectionHeader.astro';
 import { workshops } from '../../data/workshops';
@@ -11,16 +12,21 @@ import { workshops } from '../../data/workshops';
   <!-- Hero -->
   <HeroSection
     title="Workshops"
-    subtitle="Hands-on technical workshops led by industry pioneers. Go beyond the theory and master the full stack of agentic AI -- from GPU-level inference to multi-agent orchestration."
+    subtitle="Explore all 11 Atlanta workshops. Find a speaker, compare concurrent sessions and print your own reading list."
     badge="Day 2 - March 31, 2026"
-  />
+  >
+    <div class="flex flex-wrap gap-4 justify-center mt-8 items-center">
+      <Button href="/field-guide/">Open field guide</Button>
+      <a class="font-semibold text-secondary underline underline-offset-4 py-3 px-2" href="/field-guide/" download="Atlanta-workshops.html">Download offline guide</a>
+    </div>
+  </HeroSection>
 
   <!-- Workshops Grid -->
   <section class="py-20 bg-surface">
     <div class="max-w-7xl mx-auto px-6 lg:px-8">
       <SectionHeader
         title="2026 Workshops"
-        subtitle="Workshops take place on the afternoon of Day 2 at 1:00 PM on March 31. Join hands-on sessions led by industry experts to build practical skills for deploying and scaling AI systems in production."
+        subtitle="The March 31 program listed two start times, 1:15 pm and 3:15 pm Eastern. Open a workshop for its full outline."
         badge="11 Sessions"
       />
 

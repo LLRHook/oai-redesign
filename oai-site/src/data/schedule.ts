@@ -30,6 +30,6 @@ export const inPersonSchedule = {
   day2: {
     date: "March 31, 2026",
     label: "Day 2: Conference Talks + Workshops",
-    description: "Morning talks followed by afternoon hands-on workshops starting at 1:00 PM.",
+    description: "Morning talks followed by the 1:00 pm workshop block, with sessions listed at 1:15 pm and 3:15 pm Eastern.",
   },
 };

@@ -2,13 +2,21 @@
 
 Redesigned website for the [Optimized AI Conference](https://oaiconference.com) (March 30–31, 2026 · Atlanta, GA).
 
-Built with **Astro v7** + **Tailwind CSS v4**. Dark theme, 22 static pages, zero JavaScript frameworks.
+Built with **Astro v7** + **Tailwind CSS v4**. 22 dark-theme pages and a single-file workshop guide. No JavaScript framework.
 
 ## Conference archive
 
 The March 30–31, 2026 program and workshops remain accessible at their original URLs. The countdown ends at 9 a.m. Atlanta time on March 30. The schedule takes priority during the conference. At midnight after March 31 in Atlanta, the site switches to the archive. No future edition is assumed.
 
 The static build shows either the schedule or the archive without JavaScript. A browser clock can restore the pre-event countdown for an earlier date. All forms are disabled previews, with no submission or purchase endpoint.
+
+## Downloadable workshop field guide
+
+Open `/field-guide/` on the site or choose **Download offline guide** on the workshops page. After a production build, you can also open `dist/field-guide/index.html` directly. It works offline, including when copied onto another computer.
+
+Choose a start time or search by title, speaker or audience. Open a title to read its description. Pin several workshops to compare them. The guide warns about overlapping times and treats a session that starts exactly when another ends as a separate slot. Pins stay in the URL where the browser permits it. Use **Save text** for a portable copy of your selections. **Print** makes a compact program. Both actions use all pins, including ones outside the current filter. With no pins they use the visible results.
+
+With scripting off, all titles still expand and the whole program prints. The guide reads the existing workshop data at build time. Its single-day layout checks the venue, date, time ranges and unique workshop identifiers. It uses Eastern time as shown in the Atlanta program.
 
 ## Demo
 
@@ -45,7 +53,7 @@ npm run preview   # Preview the build locally
 
 From `oai-site/`, build the site and run `npm run test:render`. The development dependencies include `playwright-core`. Use a cached Chromium headless shell, run `npx playwright-core install chromium --only-shell` once, or set `CHROMIUM_PATH` to a local Chromium executable. Verified with Node 24.15, playwright-core 1.66.1 and Chromium 161.
 
-The runner serves files from `dist/` through offline request interception. It checks 22 routes on mobile and desktop, local URLs, keyboard navigation, reduced motion, disabled form previews, the script-free archive and both conference boundaries with a simulated clock. It also enforces a 130 kB budget for the sum of individually gzipped build files. No web server or external accounts are needed.
+The runner serves files from `dist/` through offline request interception. It checks 22 site routes on mobile and desktop, local URLs, keyboard navigation, reduced motion, disabled form previews, the script-free archive and both conference boundaries with a simulated clock. The guide has its own checks for offline reading, overlapping sessions, keyboard-accessible controls, pinning, filtered printing and downloads. The suite enforces a 130 kB budget for the sum of individually gzipped build files. No web server or external accounts are needed.
 
 ### Docker (Mac & Windows & Linux)
 
@@ -72,6 +80,7 @@ Open **http://localhost:8080**
 | Homepage | `/` | Hero, workshops, speakers, tickets, schedule, testimonials |
 | Speakers | `/speakers` | 70+ speaker cards with initials avatars |
 | Workshops | `/workshops` | 11 workshop cards with detail links |
+| Workshop field guide | `/field-guide/` | Searchable offline reading list with overlap warnings and printing |
 | Workshop Detail | `/workshops/[slug]` | 11 dynamic pages with speaker bio, overview, requirements |
 | Program | `/program` | Day 1/Day 2 schedule, virtual event recordings |
 | About | `/about` | Conference mission, stats, pricing overview |
@@ -86,8 +95,8 @@ Open **http://localhost:8080**
 
 - **Framework:** [Astro](https://astro.build) v7 — static site generator, zero JS by default
 - **Styling:** [Tailwind CSS](https://tailwindcss.com) v4 — utility-first CSS with custom theme tokens
-- **Fonts:** [Sora](https://fonts.google.com/specimen/Sora) (display) + [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) (body) via Google Fonts
-- **Deployment:** Multi-stage Docker (Node 24 build → nginx Alpine serve)
+- The site uses locally available Sora and Plus Jakarta Sans with system fallbacks. Reading the archive requires no external font service.
+- The Docker build uses Node 24 to precompress the static files. Nginx serves a gzip or original copy and sets long-lived immutable caching only for fingerprinted Astro assets. HTML and the favicon revalidate.
 
 ## Design System
 

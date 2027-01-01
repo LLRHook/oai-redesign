@@ -78,7 +78,7 @@ import { workshops } from '../data/workshops';
               <svg aria-hidden="true" class="w-4 h-4 text-secondary flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
               </svg>
-              <span>11 hands-on workshops (1:00 PM)</span>
+              <span>11 workshops · 1:00 pm block, first sessions at 1:15 pm</span>
             </div>
             <div class="flex items-center gap-3 text-sm text-text-secondary font-body">
               <svg aria-hidden="true" class="w-4 h-4 text-secondary flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -129,10 +129,13 @@ import { workshops } from '../data/workshops';
     <div class="max-w-7xl mx-auto px-6 lg:px-8">
       <SectionHeader
         title="Day 2 Workshop Schedule"
-        subtitle="Afternoon sessions starting at 1:00 PM on March 31, 2026."
+        subtitle="March 31 afternoon program, with workshop starts at 1:15 pm and 3:15 pm Eastern."
         badge="11 Workshops"
       />
 
+      <div class="flex justify-center mb-8">
+        <Button href="/field-guide/" variant="outline">Explore the workshop field guide</Button>
+      </div>
       <div class="max-w-3xl mx-auto space-y-3">
         {workshops.map((ws) => (
           <a href={`/workshops/${ws.slug}`} class="group block">
