@@ -17,10 +17,12 @@ export const footerContent = {
     {
       title: "Content",
       links: [
+        { text: "About", href: "/about" },
         { text: "Home", href: "/" },
         { text: "Program", href: "/program" },
         { text: "Speakers", href: "/speakers" },
         { text: "Workshops", href: "/workshops" },
+        { text: "Sign up for recordings", href: "/sign-up" },
         { text: "Contact Us", href: "/contact" },
       ],
     },

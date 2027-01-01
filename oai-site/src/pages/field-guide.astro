@@ -1,0 +1,104 @@
+---
+import { workshops } from '../data/workshops';
+import style from '../styles/field-guide.css?raw';
+import logic from '../scripts/field-guide.js?raw';
+
+// The archived program has one afternoon, one venue and concurrent sessions.
+// Fail the build rather than silently merging different dates or venues.
+const { date, location: venue } = workshops[0];
+if (!workshops.every(w => w.date === date && w.location === venue)) {
+  throw new Error('Group the guide by day and venue before adding more dates or locations.');
+}
+if (new Set(workshops.map(w => w.slug)).size !== workshops.length) throw new Error('Duplicate workshop slug');
+
+function minutes(clock: string) {
+  const match = /^(1[0-2]|0?[1-9]):([0-5]\d)(am|pm)$/i.exec(clock);
+  if (!match) throw new Error('Unexpected workshop time: ' + clock);
+  return (+match[1] % 12 + (match[3].toLowerCase() === 'pm' ? 12 : 0)) * 60 + +match[2];
+}
+
+const sessions = workshops.map(w => {
+  const parts = w.time.split(' - ');
+  if (parts.length !== 2) throw new Error('Unexpected workshop interval');
+  const [start, end] = parts.map(minutes);
+  if (end <= start) throw new Error('Workshop end should follow its start');
+  return { ...w, start, end, begins: parts[0] };
+}).sort((a, b) => a.start - b.start);
+const times = [...new Map(sessions.map(w => [w.start, w.begins]))];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Search the archived Atlanta workshops and print a personal reading list." />
+    <title>Workshop field guide · Optimized AI Conference 2026</title>
+    <style is:inline set:html={style}></style>
+  </head>
+  <body>
+    <a href="#sessions" class="jump">Skip to sessions</a>
+    <header>
+      <div class="mast">
+        <div class="kicker"><span class="mark" aria-hidden="true">✳</span> Optimized AI Conference</div>
+        <div class="issue">2026 archive</div>
+      </div>
+      <h1>Workshop field guide</h1>
+      <p id="date">{date} · {venue}, Atlanta · All times Eastern</p>
+    </header>
+    <main>
+      <section class="panel" aria-label="Choose sessions" id="tools" hidden>
+        <div class="search">
+          <label for="query">Search workshops</label>
+          <input type="search" id="query" autocomplete="off" placeholder="Topic or speaker" />
+        </div>
+        <fieldset>
+          <legend>Start time</legend>
+          <div class="slots">
+            <button data-slot="" aria-pressed="true">All</button>
+            {times.map(([value, label]) => <button data-slot={value} aria-pressed="false">{label}</button>)}
+          </div>
+        </fieldset>
+        <div class="selection">
+          <label><input type="checkbox" id="only" /> Pinned only</label>
+          <button id="reset">Reset filters</button>
+        </div>
+        <div class="actions">
+          <div class="report" role="status">
+            <strong id="count"></strong>
+            <span id="conflicts"></span>
+          </div>
+          <button id="save">Save text</button>
+          <button id="print">Print</button>
+        </div>
+        <p id="hint">Pin sessions to save or print them together. With no pins, the current results are used.</p>
+      </section>
+      <noscript><p>All archived workshops appear below. Open a title to read more or print this page.</p></noscript>
+      <section id="sessions" tabindex="-1" aria-label="Workshop archive">
+        <h2><span>Program</span><span id="edition">{sessions.length} workshops</span></h2>
+        <p hidden id="empty">No matching workshops. Try another topic or reset the filters.</p>
+        <ol>
+          {sessions.map((w, i) => (
+            <li data-key={w.slug} data-start={w.start} data-end={w.end} class="printable">
+              <div class="when"><span class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span class="timing">{w.time.replace(' - ', ' – ')}</span>
+              </div>
+              <div class="item">
+                <details>
+                  <summary><span class="title">{w.title}</span><span class="speaker">{w.speakerName}</span></summary>
+                  <div class="more">
+                    <p class="description">{w.description}</p>
+                    <p class="attend"><strong>For </strong>{w.whoShouldAttend.join(' · ')}</p>
+                  </div>
+                </details>
+                <span class="clash" hidden>Overlaps a pinned session</span>
+              </div>
+              <button class="pin" aria-label={`Pin ${w.title}`} aria-pressed="false" hidden>+ Pin</button>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </main>
+    <footer><span>Atlanta · Workshop archive</span><span>March 2026</span></footer>
+    <script is:inline set:html={logic}></script>
+  </body>
+</html>

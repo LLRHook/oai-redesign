@@ -1,0 +1,13 @@
+---
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<!-- Keep the original fields for the pre-event layout without a submission target. -->
+<fieldset id={`${id}-form`} class="upcoming-only space-y-6" disabled>
+  <legend class="mb-4 text-sm text-text-secondary">Preview only. Submissions are disabled.</legend>
+  <slot />
+</fieldset>
