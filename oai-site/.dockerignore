@@ -4,3 +4,7 @@ dist
 .git
 .DS_Store
 *.md
+.env
+.env.*
+*.log
+tests
