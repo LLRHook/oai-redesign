@@ -1,6 +1,6 @@
 ---
 interface Props {
-  title: string;
+  title?: string;
   subtitle?: string;
   badge?: string;
   showStats?: boolean;
@@ -32,21 +32,21 @@ const { title, subtitle, badge, showStats = false } = Astro.props;
   </div>
 
   <!-- Content -->
-  <div class="relative z-10 max-w-5xl mx-auto px-6 lg:px-8 text-center pt-32 pb-20">
+  <div class="relative z-10 w-full max-w-5xl mx-auto px-6 lg:px-8 text-center pt-32 pb-20">
     {badge && (
       <div class="mb-6" style="animation: slide-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;">
-        <span class="inline-flex items-center px-4 py-1.5 rounded-md text-xs font-display font-600 uppercase tracking-widest border bg-primary/10 text-primary border-primary/20">
+        <span class="inline-flex items-center px-4 py-1.5 rounded-md text-xs font-display font-semibold uppercase tracking-widest border bg-primary/10 text-primary border-primary/20">
           {badge}
         </span>
       </div>
     )}
 
     <h1
-      class="font-display text-5xl sm:text-6xl md:text-7xl lg:text-[5rem] font-700 text-text-primary tracking-tight leading-[1.05]"
+      class="font-display text-5xl sm:text-6xl md:text-7xl lg:text-[5rem] font-bold text-text-primary tracking-tight leading-[1.05]"
       style="animation: slide-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;"
     >
       <slot name="title">
-        <Fragment set:html={title} />
+        {title}
       </slot>
     </h1>
 
@@ -59,11 +59,12 @@ const { title, subtitle, badge, showStats = false } = Astro.props;
       </p>
     )}
 
+    <p class="archive-only mt-6 text-secondary font-semibold">The 2026 conference has ended.</p>
     <slot />
 
     <!-- Countdown Timer -->
     <div
-      class="mt-10 flex items-center justify-center gap-3 sm:gap-4"
+      class="upcoming-only mt-10 flex items-center justify-center gap-1 min-[375px]:gap-3 sm:gap-4"
       style="animation: slide-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;"
       id="countdown-container"
     >
@@ -71,17 +72,17 @@ const { title, subtitle, badge, showStats = false } = Astro.props;
         <span id="countdown-days" class="countdown-number">--</span>
         <span class="countdown-label">Days</span>
       </div>
-      <span class="text-text-tertiary font-display text-2xl font-300 select-none">:</span>
+      <span aria-hidden="true" class="text-text-tertiary font-display text-2xl font-light select-none">:</span>
       <div class="countdown-box">
         <span id="countdown-hours" class="countdown-number">--</span>
         <span class="countdown-label">Hours</span>
       </div>
-      <span class="text-text-tertiary font-display text-2xl font-300 select-none">:</span>
+      <span aria-hidden="true" class="text-text-tertiary font-display text-2xl font-light select-none">:</span>
       <div class="countdown-box">
         <span id="countdown-minutes" class="countdown-number">--</span>
         <span class="countdown-label">Mins</span>
       </div>
-      <span class="text-text-tertiary font-display text-2xl font-300 select-none">:</span>
+      <span aria-hidden="true" class="text-text-tertiary font-display text-2xl font-light select-none">:</span>
       <div class="countdown-box">
         <span id="countdown-seconds" class="countdown-number">--</span>
         <span class="countdown-label">Secs</span>
@@ -90,20 +91,20 @@ const { title, subtitle, badge, showStats = false } = Astro.props;
 
     {showStats && (
       <div
-        class="mt-16 grid grid-cols-3 gap-8 max-w-lg mx-auto"
+        class="mt-16 grid grid-cols-3 gap-2 sm:gap-8 max-w-lg mx-auto"
         style="animation: slide-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;"
       >
         <div class="text-center">
-          <div class="font-display text-3xl md:text-4xl font-700 text-primary">70+</div>
-          <div class="mt-1 text-xs text-text-tertiary font-display font-500 uppercase tracking-wider">Speakers</div>
+          <div class="font-display text-3xl md:text-4xl font-bold text-primary">70+</div>
+          <div class="mt-1 text-xs text-text-tertiary font-display font-medium uppercase tracking-wider">Speakers</div>
         </div>
         <div class="text-center">
-          <div class="font-display text-3xl md:text-4xl font-700 text-secondary">11</div>
-          <div class="mt-1 text-xs text-text-tertiary font-display font-500 uppercase tracking-wider">Workshops</div>
+          <div class="font-display text-3xl md:text-4xl font-bold text-secondary">11</div>
+          <div class="mt-1 text-xs text-text-tertiary font-display font-medium uppercase tracking-wider">Workshops</div>
         </div>
         <div class="text-center">
-          <div class="font-display text-3xl md:text-4xl font-700 text-text-primary">2</div>
-          <div class="mt-1 text-xs text-text-tertiary font-display font-500 uppercase tracking-wider">Days</div>
+          <div class="font-display text-3xl md:text-4xl font-bold text-text-primary">2</div>
+          <div class="mt-1 text-xs text-text-tertiary font-display font-medium uppercase tracking-wider">Days</div>
         </div>
       </div>
     )}
@@ -113,7 +114,7 @@ const { title, subtitle, badge, showStats = false } = Astro.props;
   <div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-bg to-transparent"></div>
 </section>
 
-<style>
+<style is:global>
   .hero-gradient-mesh {
     background:
       radial-gradient(ellipse at 20% 50%, rgba(255, 107, 53, 0.12) 0%, transparent 50%),
@@ -121,7 +122,11 @@ const { title, subtitle, badge, showStats = false } = Astro.props;
       radial-gradient(ellipse at 50% 80%, rgba(255, 107, 53, 0.08) 0%, transparent 50%),
       radial-gradient(ellipse at 80% 80%, rgba(0, 212, 170, 0.06) 0%, transparent 50%);
     background-size: 400% 400%;
-    animation: gradient-shift 20s ease infinite;
+  }
+
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    .countdown-box { backdrop-filter: blur(8px); }
+    .hero-gradient-mesh { animation: gradient-shift 20s ease infinite; }
   }
 
   @keyframes gradient-shift {
@@ -142,7 +147,6 @@ const { title, subtitle, badge, showStats = false } = Astro.props;
     border-radius: 10px;
     background: rgba(26, 26, 30, 0.7);
     border: 1px solid rgba(42, 42, 46, 0.6);
-    backdrop-filter: blur(8px);
   }
 
   .countdown-number {
@@ -165,8 +169,9 @@ const { title, subtitle, badge, showStats = false } = Astro.props;
 
   @media (max-width: 480px) {
     .countdown-box {
-      min-width: 56px;
-      padding: 8px 10px;
+      min-width: 0;
+      width: 60px;
+      padding: 8px 2px;
     }
     .countdown-number {
       font-size: 24px;
@@ -176,39 +181,3 @@ const { title, subtitle, badge, showStats = false } = Astro.props;
     }
   }
 </style>
-
-<script>
-  function updateCountdown() {
-    const target = new Date('2026-03-30T09:00:00-04:00').getTime();
-    const now = Date.now();
-    const diff = target - now;
-
-    const days = document.getElementById('countdown-days');
-    const hours = document.getElementById('countdown-hours');
-    const minutes = document.getElementById('countdown-minutes');
-    const seconds = document.getElementById('countdown-seconds');
-
-    if (!days || !hours || !minutes || !seconds) return;
-
-    if (diff <= 0) {
-      days.textContent = '0';
-      hours.textContent = '0';
-      minutes.textContent = '0';
-      seconds.textContent = '0';
-      return;
-    }
-
-    const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-    const s = Math.floor((diff % (1000 * 60)) / 1000);
-
-    days.textContent = String(d);
-    hours.textContent = String(h).padStart(2, '0');
-    minutes.textContent = String(m).padStart(2, '0');
-    seconds.textContent = String(s).padStart(2, '0');
-  }
-
-  updateCountdown();
-  setInterval(updateCountdown, 1000);
-</script>

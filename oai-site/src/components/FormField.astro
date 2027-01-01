@@ -11,7 +11,7 @@ const { label, type, name, required = false, placeholder = '' } = Astro.props;
 ---
 
 <div class="space-y-2">
-  <label for={name} class="block font-display text-sm font-500 text-text-secondary">
+  <label for={name} class="block font-display text-sm font-medium text-text-secondary">
     {label}
     {required && <span class="text-primary ml-1">*</span>}
   </label>
@@ -22,16 +22,17 @@ const { label, type, name, required = false, placeholder = '' } = Astro.props;
       required={required}
       placeholder={placeholder}
       rows="5"
-      class="w-full bg-surface border border-surface-border rounded-lg px-4 py-3 text-sm font-body text-text-primary placeholder-text-tertiary focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all duration-200 resize-none"
+      class="w-full bg-surface border border-surface-border rounded-lg px-4 py-3 text-base sm:text-sm font-body text-text-primary placeholder-text-tertiary focus:border-primary/50 transition-all duration-200 resize-none"
     ></textarea>
   ) : (
     <input
       type={type}
+      autocomplete={name === "company" ? "organization" : name === "name" || name === "email" ? name : undefined}
       id={name}
       name={name}
       required={required}
       placeholder={placeholder}
-      class="w-full bg-surface border border-surface-border rounded-lg px-4 py-3 text-sm font-body text-text-primary placeholder-text-tertiary focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all duration-200"
+      class="w-full bg-surface border border-surface-border rounded-lg px-4 py-3 text-base sm:text-sm font-body text-text-primary placeholder-text-tertiary focus:border-primary/50 transition-all duration-200"
     />
   )}
 </div>

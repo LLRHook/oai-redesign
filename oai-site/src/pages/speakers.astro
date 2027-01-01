@@ -26,7 +26,7 @@ const otherSpeakers = speakers.filter(s => !s.featured);
         badge="Keynotes"
       />
 
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 animate-on-scroll">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
         {featuredSpeakers.map((s) => (
           <SpeakerCard
             name={s.name}
@@ -47,7 +47,7 @@ const otherSpeakers = speakers.filter(s => !s.featured);
         subtitle="Professionals from Netflix, Tubi, Google, NVIDIA, AWS, The Home Depot, Redis, Kilo Code, Searchkernel, Shutterstock, and many more."
       />
 
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5 gap-5 animate-on-scroll">
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5 gap-5">
         {otherSpeakers.map((s) => (
           <SpeakerCard
             name={s.name}
@@ -57,8 +57,8 @@ const otherSpeakers = speakers.filter(s => !s.featured);
         ))}
       </div>
 
-      <div class="mt-16 text-center animate-on-scroll">
-        <p class="text-2xl font-display font-600 text-text-secondary mb-4">
+      <div class="upcoming-only mt-16 text-center">
+        <p class="text-2xl font-display font-semibold text-text-secondary mb-4">
           more speakers coming soon
         </p>
         <Button href="/call-for-speakers" variant="primary" size="lg">

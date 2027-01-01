@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../");
 
 @theme {
   /* ── Colors ── */
@@ -14,7 +14,7 @@
 
   --color-text-primary: #FAFAFA;
   --color-text-secondary: #A1A1AA;
-  --color-text-tertiary: #71717A;
+  --color-text-tertiary: #92929C;
 
   /* ── Font Families ── */
   --font-display: 'Sora', sans-serif;
@@ -39,7 +39,7 @@ body {
   background-color: var(--color-bg);
   color: var(--color-text-primary);
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow-wrap: anywhere;
 }
 
 /* ── Typography ── */
@@ -86,38 +86,15 @@ h1, h2, h3, h4, h5, h6 {
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes grain {
-  0%, 100% { transform: translate(0, 0); }
-  10% { transform: translate(-5%, -10%); }
-  20% { transform: translate(-15%, 5%); }
-  30% { transform: translate(7%, -25%); }
-  40% { transform: translate(-5%, 25%); }
-  50% { transform: translate(-15%, 10%); }
-  60% { transform: translate(15%, 0%); }
-  70% { transform: translate(0%, 15%); }
-  80% { transform: translate(3%, 35%); }
-  90% { transform: translate(-10%, 10%); }
-}
-
 /* ── Noise Overlay ── */
 .noise-overlay::before {
   content: '';
   position: fixed;
-  top: -50%;
-  left: -50%;
-  right: -50%;
-  bottom: -50%;
-  width: 200%;
-  height: 200%;
+  inset: 0;
+  background-size: 256px 256px;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
   pointer-events: none;
   z-index: 1000;
-  animation: grain 8s steps(10) infinite;
   opacity: 0.3;
 }
 
@@ -135,22 +112,6 @@ h1, h2, h3, h4, h5, h6 {
   animation: pulse-glow 3s ease-in-out infinite;
 }
 
-/* ── Stagger Animation Utility ── */
-.stagger-1 { animation-delay: 0.1s; }
-.stagger-2 { animation-delay: 0.2s; }
-.stagger-3 { animation-delay: 0.3s; }
-.stagger-4 { animation-delay: 0.4s; }
-.stagger-5 { animation-delay: 0.5s; }
-.stagger-6 { animation-delay: 0.6s; }
-
-/* ── Line Clamp ── */
-.line-clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
 /* ── Focus Visible Ring ── */
 *:focus-visible {
   outline: 2px solid var(--color-primary);
@@ -159,15 +120,125 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ── Responsive Typography ── */
 @media (max-width: 640px) {
-  h1 {
-    font-size: 2.5rem !important;
+  main h1 {
+    font-size: clamp(2rem, 10vw, 2.5rem);
   }
-  h2 {
-    font-size: 1.75rem !important;
+  main h2 {
+    font-size: 1.75rem;
   }
 }
 
 /* ── Smooth Anchor Links ── */
-[id] {
+[id], :focus {
   scroll-margin-top: 6rem;
+}
+
+@media (hover: hover) {
+  .glow-primary:hover { box-shadow: 0 0 24px rgb(255 107 53 / 35%); }
+  .glow-secondary:hover { box-shadow: 0 0 24px rgb(0 212 170 / 35%); }
+  .glow-workshop:hover { box-shadow: 0 8px 40px rgb(255 107 53 / 8%); }
+}
+
+/* Shared navigation */
+.skip-link {
+  @apply fixed top-2 left-2 z-100 bg-bg text-primary p-3 rounded-md;
+  transform: translateY(-150%);
+}
+.skip-link:focus {
+  transform: none;
+}
+#main-nav.scrolled, .menu-open #main-nav {
+  @apply bg-bg/95 border-b border-surface-border/50;
+}
+#mobile-menu a:not(:last-child) {
+  @apply text-text-secondary hover:text-text-primary transition-colors;
+}
+@media (min-width: 64rem) {
+  #main-nav.scrolled { backdrop-filter: blur(20px); }
+  #mobile-menu a:not(:last-child) {
+    @apply px-2 xl:px-4 py-2 text-sm font-medium border-b-2 border-transparent hover:border-primary;
+  }
+}
+@media (width < 64rem) {
+  .menu-open {
+    overflow: hidden;
+  }
+  #mobile-menu {
+    @apply absolute inset-x-0 top-20 flex-col gap-2 px-6 py-8 bg-bg overflow-y-auto;
+    height: calc(100vh - 5rem);
+    height: calc(100dvh - 5rem);
+    overscroll-behavior: contain;
+  }
+  #mobile-menu a:not(:last-child) {
+    @apply py-3 border-b border-surface-border/30 font-display text-2xl font-semibold;
+  }
+  #mobile-menu-btn[aria-expanded="false"] + #mobile-menu {
+    display: none;
+  }
+  #mobile-menu-btn[aria-expanded="true"] span:first-child {
+    transform: translateY(8px) rotate(45deg);
+  }
+  #mobile-menu-btn[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+  }
+  #mobile-menu-btn[aria-expanded="true"] span:last-child {
+    width: 1.5rem;
+    transform: translateY(-8px) rotate(-45deg);
+  }
+  @media (scripting: none) {
+    #main-nav { position: static; }
+    #main-nav nav { height: auto; flex-wrap: wrap; padding-top: 1rem; }
+    #mobile-menu-btn { display: none; }
+    #mobile-menu-btn[aria-expanded="false"] + #mobile-menu {
+      display: flex;
+      position: static;
+      height: auto;
+      width: 100%;
+      padding-inline: 0;
+    }
+  }
+}
+
+/* Keep repeated speaker styles in the shared stylesheet. */
+.speaker-card {
+  @apply rounded-xl overflow-hidden border border-surface-border bg-surface/50 pb-4
+    transition duration-300 hover:-translate-y-1 hover:bg-surface-elevated;
+}
+.speaker-card.featured {
+  @apply bg-surface-elevated border-2 border-primary/20 hover:border-primary/50;
+}
+.speaker-card > div {
+  @apply aspect-square grid place-items-center font-display text-4xl md:text-5xl font-bold text-white/90 select-none;
+}
+.speaker-card h3 {
+  @apply mt-4 mx-3 sm:mx-4 font-semibold;
+}
+.speaker-card p {
+  @apply mt-1 mx-3 sm:mx-4 text-sm text-text-secondary;
+}
+.speaker-card .company {
+  @apply text-xs text-primary font-display font-medium;
+}
+
+@media (width < 64rem) {
+  .noise-overlay::before { content: none; }
+}
+
+/* Keep content visible immediately on small screens. */
+@media (width < 64rem), (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}
+
+/* A static build defaults to the schedule or archive. Only a current clock
+   can reveal the countdown and pre-conference calls to action. */
+html:not([data-event="upcoming"]) .upcoming-only,
+html[data-event="upcoming"] .from-start,
+html:not([data-event="archive"]) .archive-only {
+  display: none;
 }
